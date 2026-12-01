@@ -1,7 +1,7 @@
 // Exports a notebook to PDF: original PDF pages (selectable text) + vector ink + snips.
 import { PDFDocument, rgb, BlendMode, LineCapStyle, LineJoinStyle, setLineJoin, pushGraphicsState, popGraphicsState, concatTransformationMatrix } from 'pdf-lib'
 import { strokeOutline, outlineToSvg, polylineSvg, PEN_TYPES } from './ink.js'
-import { templateGeometry } from './templates.js'
+import { templateGeometry, customAlpha } from './templates.js'
 import { getFileBlob } from './images.js'
 import { renderPdfRegion } from './pdfdoc.js'
 import { hexToRgb } from './util.js'
@@ -97,27 +97,28 @@ export async function exportPdf(doc, onProgress) {
 
     // lined/grid/dotted background
     if (p.tpl && p.tpl !== 'blank') {
-      const g = templateGeometry(p.tpl, p.w, p.h)
-      const [r, gg, b] = g.rgb
+      const g = templateGeometry(p.tpl, p.w, p.h, p.gs)
+      const [r, gg, b] = p.lc ? hexToRgb(p.lc) : g.rgb
+      const A = (alpha) => (p.lc ? customAlpha(alpha, g) : alpha)
       if (g.lines.length) {
         let d = ''
         const L = g.lines
         for (let i = 0; i < L.length; i += 4) d += `M${L[i].toFixed(2)} ${L[i + 1].toFixed(2)}L${L[i + 2].toFixed(2)} ${L[i + 3].toFixed(2)}`
-        page.drawSvgPath(d, { x: 0, y: 0, borderColor: rgb(r / 255, gg / 255, b / 255), borderWidth: 0.5, borderOpacity: g.alpha })
+        page.drawSvgPath(d, { x: 0, y: 0, borderColor: rgb(r / 255, gg / 255, b / 255), borderWidth: 0.5, borderOpacity: A(g.alpha) })
       }
       for (const x of g.extra) {
         if (!x.lines.length) continue
         let d = ''
         const L = x.lines
         for (let i = 0; i < L.length; i += 4) d += `M${L[i].toFixed(2)} ${L[i + 1].toFixed(2)}L${L[i + 2].toFixed(2)} ${L[i + 3].toFixed(2)}`
-        page.drawSvgPath(d, { x: 0, y: 0, borderColor: rgb(r / 255, gg / 255, b / 255), borderWidth: x.lw, borderOpacity: x.alpha })
+        page.drawSvgPath(d, { x: 0, y: 0, borderColor: rgb(r / 255, gg / 255, b / 255), borderWidth: x.lw, borderOpacity: A(x.alpha) })
       }
       if (g.dots.length) {
         let d = ''
         const D = g.dots
         const s = g.dotR
         for (let i = 0; i < D.length; i += 2) d += `M${(D[i] - s).toFixed(2)} ${(D[i + 1] - s).toFixed(2)}h${2 * s}v${2 * s}h${-2 * s}Z`
-        page.drawSvgPath(d, { x: 0, y: 0, color: rgb(r / 255, gg / 255, b / 255), opacity: g.alpha })
+        page.drawSvgPath(d, { x: 0, y: 0, color: rgb(r / 255, gg / 255, b / 255), opacity: A(g.alpha) })
       }
     }
 

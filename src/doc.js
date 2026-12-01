@@ -2,13 +2,15 @@
 import * as db from './db.js'
 import { uid, debounce } from './util.js'
 
-export function newPage(notebookId, { w, h, tpl = 'blank', paper = '#ffffff', pdf = null }) {
-  return { id: uid(), notebookId, w, h, tpl, paper, pdf, items: [], version: 0 }
+// lc: line color of the background ('' or null = the template's own color)
+// gs: grid/dot spacing in mm (null = the template's default)
+export function newPage(notebookId, { w, h, tpl = 'blank', paper = '#ffffff', lc = null, gs = null, pdf = null }) {
+  return { id: uid(), notebookId, w, h, tpl, paper, lc: lc || null, gs: gs || null, pdf, items: [], version: 0 }
 }
 
-export function newNotebook({ title, folderId = null, tpl = 'lined', paper = '#ffffff', size = 'a4p', cover = '#3157d6' }) {
+export function newNotebook({ title, folderId = null, tpl = 'lined', paper = '#ffffff', lc = null, gs = null, size = 'a4p', cover = '#3157d6' }) {
   const now = Date.now()
-  return { id: uid(), title, folderId, tpl, paper, size, cover, pageIds: [], createdAt: now, updatedAt: now, lastPage: 0, thumb: null }
+  return { id: uid(), title, folderId, tpl, paper, lc: lc || null, gs: gs || null, size, cover, pageIds: [], createdAt: now, updatedAt: now, lastPage: 0, thumb: null }
 }
 
 export class NotebookDoc {

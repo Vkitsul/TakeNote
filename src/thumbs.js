@@ -29,7 +29,7 @@ export async function renderPageThumb(page, widthPx, prio = 2) {
   const imgs = page.items.filter((i) => i.t === 'i').map((i) => ensureImage(i.f))
   if (imgs.length) await Promise.all(imgs)
   ctx.setTransform(res, 0, 0, res, 0, 0)
-  drawTemplate(ctx, page.tpl, page.w, page.h, res)
+  drawTemplate(ctx, page.tpl, page.w, page.h, res, false, page.lc || null, page.gs)
   drawItems(ctx, page.items, null, true)
   cache.set(page.id, { version: page.version, canvas })
   return canvas

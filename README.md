@@ -17,7 +17,10 @@ This works only if the APK is signed with the same key → **do not delete the `
 
 **Library**
 - Folders (e.g. one per subject) and notebooks with a cover preview.
-- New notebook: background (blank, lined, narrow lines, 5 mm grid, 4 mm grid, graph paper, dotted), A4 portrait/landscape, paper color.
+- New notebook: background (blank, lined, narrow lines, grid, graph paper, dotted), A4 portrait/landscape, paper color.
+  - **Grid size**: a slider sets the grid (or dot) spacing from 2 to 10 mm, in 0.5 mm steps.
+  - **Line color**: the template's own color, or light gray, gray, dark gray, blue, green, orange. It applies on screen, in thumbnails and in exported PDFs; on dark paper it is inverted like the rest of the page.
+  - Both can be changed later per page, or for all pages, in *Page background…*.
 - Import PDF → it becomes a notebook you can write on.
 - Notebook menu: rename, move, cover color, export PDF, backup, delete.
 

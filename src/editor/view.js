@@ -88,7 +88,7 @@ class Layer {
     ctx.fillStyle = displayPaper(page.pdf ? '#ffffff' : page.paper || '#ffffff')
     ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
     if (this.pdfBitmap) ctx.drawImage(this.pdfBitmap, r.x, r.y, r.w, r.h)
-    drawTemplate(ctx, page.tpl, page.w, page.h, this.res, isDark())
+    drawTemplate(ctx, page.tpl, page.w, page.h, this.res, isDark(), page.lc ? displayPaper(page.lc) : null, page.gs)
     drawItems(ctx, page.items, [x0, y0, x1, y1])
     ctx.restore()
   }

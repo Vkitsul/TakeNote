@@ -10,7 +10,7 @@ import { exportPdf } from './export.js'
 import { NotebookDoc } from './doc.js'
 import { shareFile, shareUri, saveFile, pickFile, safeFileName, onBack } from './platform.js'
 import { forgetPdf } from './pdfdoc.js'
-import { openDialog, promptDialog, confirmDialog, menu, toast, progressDialog } from './ui.js'
+import { openDialog, promptDialog, confirmDialog, menu, toast, progressDialog, lineColorRow, gridSizeField } from './ui.js'
 import { openSettingsDialog } from './editor/editor.js'
 import { isDark, setDark, onTheme } from './theme.js'
 import { openAutoBackupDialog, backupStatusChip } from './backupdialog.js'
@@ -177,6 +177,8 @@ export class Library {
   newNotebookDialog() {
     let tpl = 'grid'
     let paper = '#ffffff'
+    let lc = ''
+    let gs = null
     let size = 'a4p'
     let cover = COVERS[Math.floor(Math.random() * COVERS.length)]
     let folderId = this.folder === 'all' ? null : this.folder
@@ -188,9 +190,12 @@ export class Library {
         tpl = t.id
         tplGrid.querySelectorAll('.tpl-opt').forEach((x) => x.classList.remove('active'))
         b.classList.add('active')
+        gsField.setTemplate(t.id)
       }
       tplGrid.append(b)
     }
+    const gsField = gridSizeField(h('span', null, 'Grid size'), tpl, gs, (v) => { gs = v })
+    gsField.el.classList.add('field')
     const choice = (items, cur, render, set) => {
       const row = h('div', { class: 'choice-row' })
       for (const it of items) {
@@ -234,6 +239,8 @@ export class Library {
         { class: 'form' },
         h('label', { class: 'field' }, h('span', null, 'Name'), title),
         h('div', { class: 'field' }, h('span', null, 'Background'), tplGrid),
+        gsField.el,
+        h('div', { class: 'field' }, h('span', null, 'Line color'), lineColorRow(lc, (v) => { lc = v })),
         h('div', { class: 'field' }, h('span', null, 'Size'), sizeRow),
         h('div', { class: 'field two' }, h('div', null, h('span', null, 'Paper'), paperRow), h('div', null, h('span', null, 'Cover'), coverRow)),
         h('label', { class: 'field' }, h('span', null, 'Folder'), folderSel)
@@ -245,9 +252,9 @@ export class Library {
           primary: true,
           onClick: async () => {
             const name = title.value.trim() || 'Notebook ' + new Date().toLocaleDateString('en-GB')
-            const nb = newNotebook({ title: name, folderId, tpl, paper, size, cover })
+            const nb = newNotebook({ title: name, folderId, tpl, paper, lc, gs, size, cover })
             const sz = PAGE_SIZES[size]
-            const p = newPage(nb.id, { w: sz.w, h: sz.h, tpl, paper })
+            const p = newPage(nb.id, { w: sz.w, h: sz.h, tpl, paper, lc, gs })
             nb.pageIds = [p.id]
             await db.batch([{ store: 'pages', put: p }, { store: 'notebooks', put: nb }])
             this.onOpen(nb.id)

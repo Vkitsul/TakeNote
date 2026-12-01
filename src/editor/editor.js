@@ -26,7 +26,7 @@ import { toast, menu, openDialog, promptDialog, progressDialog, slider, toggle, 
 import { icon } from '../icons.js'
 import { onTheme, isDark, setDark, setBlackPaper } from '../theme.js'
 import { applyPalm, PALM_MODES } from '../palm.js'
-import { segmented } from '../ui.js'
+import { segmented, lineColorRow, gridSizeField } from '../ui.js'
 
 let clipboard = null // shared across notebooks
 
@@ -410,7 +410,7 @@ export class Editor {
 
   blankPageLike(ref) {
     const nb = this.doc.nb
-    return newPage(nb.id, { w: ref ? ref.w : 595.28, h: ref ? ref.h : 841.89, tpl: nb.tpl || 'blank', paper: nb.paper || '#ffffff' })
+    return newPage(nb.id, { w: ref ? ref.w : 595.28, h: ref ? ref.h : 841.89, tpl: nb.tpl || 'blank', paper: nb.paper || '#ffffff', lc: nb.lc, gs: nb.gs })
   }
 
   addPageAfter(index, { scroll = true } = {}) {
@@ -430,7 +430,7 @@ export class Editor {
     this.selection.drop()
     const pages = this.doc.pages
     const src = pages[index]
-    const p = newPage(this.doc.nb.id, { w: src.w, h: src.h, tpl: src.tpl, paper: src.paper, pdf: src.pdf })
+    const p = newPage(this.doc.nb.id, { w: src.w, h: src.h, tpl: src.tpl, paper: src.paper, lc: src.lc, gs: src.gs, pdf: src.pdf })
     p.items = src.items.map((it) => transformItem(it, 1, 0, 0, true))
     const after = pages.slice()
     after.splice(index + 1, 0, p)
@@ -467,17 +467,21 @@ export class Editor {
     this.history.commitItems(p.id, p.items, [])
   }
 
-  setPageBackground(index, { tpl, paper }, all = false) {
+  setPageBackground(index, { tpl, paper, lc, gs }, all = false) {
     const targets = all ? this.doc.pages.filter((p) => !p.pdf) : [this.doc.pages[index]]
     for (const p of targets) {
       const patch = {}
       if (tpl) patch.tpl = tpl
       if (paper && !p.pdf) patch.paper = paper
+      if (lc !== undefined) patch.lc = lc || null
+      if (gs !== undefined) patch.gs = gs || null
       this.doc.updatePage(p.id, patch)
     }
     if (all) {
       if (tpl) this.doc.nb.tpl = tpl
       if (paper) this.doc.nb.paper = paper
+      if (lc !== undefined) this.doc.nb.lc = lc || null
+      if (gs !== undefined) this.doc.nb.gs = gs || null
       this.doc.touch()
     }
   }
@@ -504,8 +508,10 @@ export class Editor {
 
   openBackgroundDialog(index) {
     const page = this.doc.pages[index]
-    let tpl = page.tpl || 'blank'
+    let tpl = page.tpl === 'grid4' ? 'grid' : page.tpl || 'blank'
     let paper = page.paper || '#ffffff'
+    let lc = page.lc || ''
+    let gs = page.gs || (page.tpl === 'grid4' ? 4 : null)
     let all = false
     const tplGrid = h('div', { class: 'tpl-grid' })
     for (const t of TEMPLATES) {
@@ -514,9 +520,11 @@ export class Editor {
         tpl = t.id
         tplGrid.querySelectorAll('.tpl-opt').forEach((x) => x.classList.remove('active'))
         b.classList.add('active')
+        gsField.setTemplate(t.id)
       }
       tplGrid.append(b)
     }
+    const gsField = gridSizeField(h('div', { class: 'pop-title' }, 'Grid size'), tpl, gs, (v) => { gs = v })
     const paperRow = h('div', { class: 'paper-row' })
     for (const p of PAPERS) {
       const b = h('button', { class: 'paper-opt' + (p.c === paper ? ' active' : ''), style: { background: p.c }, title: p.label })
@@ -527,16 +535,20 @@ export class Editor {
       }
       paperRow.append(b)
     }
+    const lineRow = lineColorRow(lc, (v) => { lc = v })
     openDialog({
       title: 'Page background',
       body: h(
         'div',
         null,
         tplGrid,
+        gsField.el,
+        h('div', { class: 'pop-title' }, 'Line color'),
+        lineRow,
         page.pdf ? h('p', { class: 'muted' }, 'PDF pages keep their own background; the lines are drawn on top.') : h('div', null, h('div', { class: 'pop-title' }, 'Paper color'), paperRow),
         toggle('Apply to all pages (not PDF)', false, (v) => { all = v })
       ),
-      actions: [{ label: 'Cancel' }, { label: 'Apply', primary: true, onClick: () => this.setPageBackground(index, { tpl, paper }, all) }],
+      actions: [{ label: 'Cancel' }, { label: 'Apply', primary: true, onClick: () => this.setPageBackground(index, { tpl, paper, lc, gs }, all) }],
     })
   }
 

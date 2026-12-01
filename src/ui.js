@@ -1,6 +1,7 @@
 // UI components: toasts, popovers, menus, dialogs, color picker, sliders, switches.
 import { h, clamp, hexToRgb, rgbToHex, hsvToRgb, rgbToHsv } from './util.js'
 import { icon } from './icons.js'
+import { LINE_COLORS, GRID_SIZE, defaultSize } from './templates.js'
 
 let toastEl = null
 let toastTimer = 0
@@ -203,6 +204,48 @@ export function segmented(options, value, onChange) {
     wrap.append(b)
   }
   return wrap
+}
+
+// Row of line colors for paper backgrounds; value '' = the template's own color.
+export function lineColorRow(value, onChange) {
+  const row = h('div', { class: 'paper-row' })
+  for (const o of LINE_COLORS) {
+    const b = h('button', {
+      class: 'paper-opt line-opt' + (o.c ? '' : ' auto') + (o.c === (value || '') ? ' active' : ''),
+      style: o.c ? { background: o.c } : null,
+      title: o.label,
+    })
+    b.addEventListener('click', () => {
+      row.querySelectorAll('.paper-opt').forEach((x) => x.classList.remove('active'))
+      b.classList.add('active')
+      onChange(o.c)
+    })
+    row.append(b)
+  }
+  return row
+}
+
+// Slider for the grid/dot spacing in mm. Hidden for templates without a spacing;
+// picking another template resets it to that template's default.
+export function gridSizeField(label, tpl, value, onChange) {
+  const fmt = (v) => `${v} mm`
+  const s = slider({ ...GRID_SIZE, value: value || defaultSize(tpl) || 5, format: fmt, onInput: onChange })
+  const input = s.querySelector('input')
+  const out = s.querySelector('.slider-value')
+  const el = h('div', { class: 'grid-size' }, label, s)
+  const show = (t) => { el.style.display = defaultSize(t) ? '' : 'none' }
+  show(tpl)
+  return {
+    el,
+    setTemplate(t) {
+      show(t)
+      const d = defaultSize(t)
+      if (!d) return
+      input.value = d
+      out.textContent = fmt(d)
+      onChange(d)
+    },
+  }
 }
 
 export const PALETTE = [

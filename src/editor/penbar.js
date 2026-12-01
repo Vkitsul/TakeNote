@@ -6,18 +6,18 @@ import { icon } from '../icons.js'
 import { settings, saveSettings, pushRecentColor } from '../settings.js'
 import { PEN_TYPES } from '../ink.js'
 import { popover, colorPicker, slider, closePopover, menu, confirmDialog } from '../ui.js'
-import { displayColor, isDark } from '../theme.js'
+import { displayColor } from '../theme.js'
 
 const PRESET_TYPES = ['plain', 'fountain', 'ballpoint', 'brush', 'pencil', 'highlighter']
 const DRAG_THRESHOLD = 6
 
 const toolOf = (p) => (p.type === 'highlighter' ? 'highlighter' : 'pen')
 
-// does the color blend into the bar background (light or dark)?
+// does the color blend into the bar background (always dark)?
 function lowContrast(hex) {
   const [r, g, b] = hexToRgb(hex)
   const l = 0.299 * r + 0.587 * g + 0.114 * b
-  return isDark() ? l < 70 : l > 200
+  return l < 70
 }
 
 export class PenBar {
@@ -79,7 +79,7 @@ export class PenBar {
     const c = displayColor(p.color)
     const wrap = h('span', { class: 'pb-pen' + (lowContrast(c) ? ' outline' : ''), style: { color: c } }, icon(p.type, size))
     const maxW = p.type === 'highlighter' ? 30 : 8
-    const d = clamp(3 + (p.width / maxW) * 9, 3, 12)
+    const d = clamp(3 + (p.width / maxW) * 4, 3, 7)
     wrap.append(h('span', { class: 'pb-width', style: { width: d + 'px', height: d + 'px', background: c } }))
     return wrap
   }

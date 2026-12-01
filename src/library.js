@@ -39,7 +39,7 @@ export class Library {
         { class: 'lib-actions' },
         h('button', { class: 'btn', onclick: () => this.importPdf() }, icon('file', 18), h('span', { class: 'hide-sm' }, 'Import PDF')),
         h('button', { class: 'btn primary', onclick: () => this.newNotebookDialog() }, icon('plus', 18), h('span', null, 'New notebook')),
-        (this.themeBtn = h('button', { class: 'icon-btn', title: 'Dark mode', onclick: () => setDark(!isDark()) }, icon(isDark() ? 'sun' : 'moon'))),
+        (this.themeBtn = h('button', { class: 'icon-btn', title: 'Dark paper', onclick: () => setDark(!isDark()) }, icon(isDark() ? 'sun' : 'moon'))),
         h('button', { class: 'icon-btn', title: 'More', onclick: (e) => this.mainMenu(e.currentTarget) }, icon('more'))
       )
     )

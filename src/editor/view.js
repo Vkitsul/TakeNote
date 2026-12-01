@@ -7,7 +7,7 @@ import { drawTemplate } from '../templates.js'
 import { renderPdfRegion, isCancel, setPdfRenderSlow } from '../pdfdoc.js'
 import { settings } from '../settings.js'
 import { onImageLoad } from '../images.js'
-import { displayPaper, isDark, DARK_FILTER } from '../theme.js'
+import { displayPaper, isDark, darkFilter } from '../theme.js'
 
 const GAP = 22
 const PAD = 22
@@ -153,7 +153,7 @@ function invertedCopy(src) {
   c.width = src.width
   c.height = src.height
   const ctx = c.getContext('2d', { alpha: false })
-  ctx.filter = DARK_FILTER
+  ctx.filter = darkFilter()
   ctx.drawImage(src, 0, 0)
   ctx.filter = 'none'
   releaseCanvas(src)

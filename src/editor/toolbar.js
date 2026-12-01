@@ -32,7 +32,7 @@ export class Toolbar {
       tools.append(b)
     }
     this.context = h('div', { class: 'bar-group bar-context' })
-    this.themeBtn = h('button', { class: 'icon-btn', title: 'Dark mode', onclick: () => setDark(!isDark()) }, icon(isDark() ? 'sun' : 'moon'))
+    this.themeBtn = h('button', { class: 'icon-btn', title: 'Dark paper', onclick: () => setDark(!isDark()) }, icon(isDark() ? 'sun' : 'moon'))
     this.undoBtn = h('button', { class: 'icon-btn', title: 'Undo', onclick: () => ed.undo() }, icon('undo'))
     this.redoBtn = h('button', { class: 'icon-btn', title: 'Redo', onclick: () => ed.redo() }, icon('redo'))
     const right = h(
@@ -75,7 +75,7 @@ export class Toolbar {
       }
     }
     this.themeBtn.replaceChildren(icon(isDark() ? 'sun' : 'moon'))
-    this.themeBtn.title = isDark() ? 'Light mode' : 'Dark mode'
+    this.themeBtn.title = isDark() ? 'White paper' : 'Dark paper'
     this.refreshContext()
     this.refreshHistory()
     this.ed.penBar?.sync()
@@ -108,11 +108,12 @@ export class Toolbar {
       c.append(h('span', { class: 'bar-sep' }))
       const maxW = Math.max(...cfg.widths)
       cfg.widths.forEach((w, i) => {
-        const dot = Math.max(3, Math.min(18, (w / maxW) * 16 + (tool === 'highlighter' ? 0 : 2)))
+        // a short bar as thick as the stroke, relative to the widest preset
+        const bar = Math.max(1, Math.round((w / maxW) * (tool === 'highlighter' ? 8 : 5)))
         const b = h(
           'button',
           { class: 'width-btn' + (Math.abs(w - cfg.width) < 0.01 ? ' active' : ''), title: 'Width ' + w },
-          h('span', { class: 'width-dot', style: { width: dot + 'px', height: dot + 'px', background: tool === 'highlighter' ? displayColor(cfg.color) : 'currentColor' } })
+          h('span', { class: 'width-dot', style: { width: '14px', height: bar + 'px', background: tool === 'highlighter' ? displayColor(cfg.color) : 'currentColor' } })
         )
         b.addEventListener('click', () => {
           if (Math.abs(w - cfg.width) < 0.01) this.editWidth(tool, i, b)
@@ -143,7 +144,7 @@ export class Toolbar {
         const b = h(
           'button',
           { class: 'width-btn' + (sz === settings.eraser.size ? ' active' : ''), title: 'Size ' + sz },
-          h('span', { class: 'width-dot ring', style: { width: Math.min(22, sz * 0.75) + 'px', height: Math.min(22, sz * 0.75) + 'px' } })
+          h('span', { class: 'width-dot ring', style: { width: Math.min(18, sz * 0.6) + 'px', height: Math.min(18, sz * 0.6) + 'px' } })
         )
         b.addEventListener('click', () => {
           settings.eraser.size = sz

@@ -24,7 +24,7 @@ import { importPdfPages } from '../importer.js'
 import { TEMPLATES, PAPERS } from '../templates.js'
 import { toast, menu, openDialog, promptDialog, progressDialog, slider, toggle, closePopover } from '../ui.js'
 import { icon } from '../icons.js'
-import { onTheme, isDark, setDark } from '../theme.js'
+import { onTheme, isDark, setDark, setBlackPaper } from '../theme.js'
 import { applyPalm, PALM_MODES } from '../palm.js'
 import { segmented } from '../ui.js'
 
@@ -660,7 +660,7 @@ export class Editor {
       { label: 'Go to page…', icon: 'book', onClick: () => this.goToPagePrompt() },
       { label: 'Fit to width', icon: 'fit', onClick: () => this.view.fitWidth() },
       '-',
-      { label: isDark() ? 'Light mode' : 'Dark mode', icon: isDark() ? 'sun' : 'moon', onClick: () => setDark(!isDark()) },
+      { label: isDark() ? 'White paper' : 'Dark paper', icon: isDark() ? 'sun' : 'moon', onClick: () => setDark(!isDark()) },
       {
         label: settings.penBar.show ? 'Hide pen bar' : 'Show pen bar',
         icon: 'pen',
@@ -754,6 +754,11 @@ export function openSettingsDialog() {
     body: h(
       'div',
       { class: 'settings-list' },
+      h('div', { class: 'pop-title' }, 'Display'),
+      toggle('Pure black dark paper (instead of dark gray)', settings.blackPaper, (v) => setBlackPaper(v)),
+      h('div', { class: 'pop-title' }, 'Writing'),
+      isNative ? toggle('Fast writing (native Android layer)', settings.nativeInk, (v) => { settings.nativeInk = v; saveSettings() }) : null,
+      isNative ? toggle('Stroke prediction (more responsive tip)', settings.predict, (v) => { settings.predict = v; saveSettings() }) : null,
       h('div', { class: 'pop-title' }, 'Pressure sensitivity (fountain pen, ballpoint, brush and pencil only)'),
       slider({
         min: 0.4,
@@ -763,8 +768,6 @@ export function openSettingsDialog() {
         format: (v) => (v < 0.85 ? 'High' : v > 1.2 ? 'Low' : 'Normal'),
         onInput: (v) => { settings.pressure = v; saveSettings() },
       }),
-      isNative ? toggle('Fast writing (native Android layer)', settings.nativeInk, (v) => { settings.nativeInk = v; saveSettings() }) : null,
-      isNative ? toggle('Stroke prediction (more responsive tip)', settings.predict, (v) => { settings.predict = v; saveSettings() }) : null,
       h('div', { class: 'pop-title' }, 'Palm rejection'),
       segmented(PALM_MODES, settings.palm, (v) => {
         settings.palm = v

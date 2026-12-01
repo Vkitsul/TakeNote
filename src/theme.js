@@ -1,12 +1,14 @@
-// Dark mode: changes only what is shown, never the saved data.
-// - pages, paper and PDFs are inverted (like the DARK_FILTER CSS filter)
+// Dark paper: changes only what is shown, never the saved data. The interface itself is always dark.
+// - pages, paper and PDFs are inverted (like the darkFilter() CSS filter)
 // - "black" ink (dark, low-saturation colors) turns light; other colors stay the same
 // Turning dark mode off restores everything; PDF export always uses the original colors.
 import { Capacitor } from '@capacitor/core'
 import { settings, saveSettings } from './settings.js'
 import { hexToRgb, rgbToHex } from './util.js'
 
-export const DARK_FILTER = 'invert(0.9) hue-rotate(180deg)'
+// Dark paper inverts fully (pure black) or 90% (dark gray), depending on settings.blackPaper.
+const invertAmount = () => (settings.blackPaper ? 1 : 0.9)
+export const darkFilter = () => `invert(${invertAmount()}) hue-rotate(180deg)`
 
 const listeners = new Set()
 const inkCache = new Map()
@@ -28,13 +30,25 @@ export function setDark(v) {
   for (const fn of listeners) fn()
 }
 
+export function setBlackPaper(v) {
+  settings.blackPaper = !!v
+  saveSettings()
+  if (!isDark()) return applyTheme()
+  inkCache.clear()
+  paperCache.clear()
+  applyTheme()
+  for (const fn of listeners) fn()
+}
+
 export function applyTheme() {
   const dark = isDark()
   document.documentElement.classList.toggle('dark', dark)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1c20' : '#ffffff')
+  document.documentElement.classList.toggle('black', !!settings.blackPaper)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#2b2b2b')
   if (Capacitor.isNativePlatform()) {
+    // the interface is always dark, so the system bars always use light icons
     import('@capacitor/core')
-      .then(({ SystemBars, SystemBarsStyle }) => SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
+      .then(({ SystemBars, SystemBarsStyle }) => SystemBars.setStyle({ style: SystemBarsStyle.Dark }))
       .catch(() => {})
   }
 }
@@ -57,14 +71,15 @@ export function displayColor(hex) {
   return c
 }
 
-// Same result as DARK_FILTER applied to a solid color (for the paper background).
+// Same result as darkFilter() applied to a solid color (for the paper background).
 export function displayPaper(hex) {
   if (!isDark()) return hex
   let c = paperCache.get(hex)
   if (c) return c
+  const a = invertAmount()
   const inv = hexToRgb(hex).map((v) => {
     const x = v / 255
-    return 0.1 * x + 0.9 * (1 - x)
+    return (1 - a) * x + a * (1 - x)
   })
   const [r, g, b] = inv
   const cl = (v) => Math.min(1, Math.max(0, v)) * 255

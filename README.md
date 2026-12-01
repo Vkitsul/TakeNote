@@ -44,9 +44,11 @@ This works only if the APK is signed with the same key → **do not delete the `
   Tap **Detect** and then the button on the pen to teach the app which signal it sends. Below, *Signals received* shows the code of every press and the device that sent it.
   Give the button a short tap: if you hold a Xiaomi button, HyperOS may start a screenshot or a quick note. If *Signals received* stays empty, the system is not passing the button to the app.
 - The app always stays in **landscape** (you can turn the tablet by 180°).
-- **Dark mode** (moon/sun icon at the top, in the library too): pages, paper, lines, PDFs and snips are inverted;
+- **Pro-tool interface**: graphite panels, square corners and compact controls, in the style of Blender or Photoshop. The interface is always dark; the paper stays white unless you switch to dark paper.
+- **Dark paper** (moon/sun icon at the top, in the library too): pages, paper, lines, PDFs and snips are inverted;
   of the ink only **black** changes (and near-black grays and blues), which shows as white. Red, blue, green, highlighters… stay the same.
-  It only affects what you see: turning dark mode off brings black back, and exported PDFs always keep the original colors.
+  It only affects what you see: switching back to white paper brings black back, and exported PDFs always keep the original colors.
+  By default dark paper is **pure black** (#000), easier on the eyes; turn off *Pen and touch settings → Pure black dark paper* for a softer dark gray.
 - Lasso: circle or tap a stroke/snip → move (even to another page, scrolling with a finger while you drag), resize from the corners, recolor, copy/cut/paste, duplicate, delete, save as snip.
 - **Snip**: rectangular or freeform clipping of any part of a page or PDF.
   The snip shows up "lifted" right away: drag it wherever you want. It also stays in the **Saved snips** tray (images icon at the top right), from which you can drag it, or tap it, to insert it on any page of any notebook.

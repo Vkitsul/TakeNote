@@ -45,6 +45,7 @@ const DEFAULTS = {
   activePreset: 'p1',
   penBar: { show: true, collapsed: false, vertical: false, x: 0.5, y: 0.9 },
   dark: false,
+  blackPaper: true, // dark paper is pure black (#000) instead of dark gray, easier on the eyes
   // Automatic backup: target 'drive' = file picked with the Android picker (e.g. Google Drive), 'device' = Documents
   autoBackup: { enabled: true, frequency: 'daily', target: 'device', uri: '', label: '', persistent: true, keep: 5, lastAt: 0, lastSig: '', lastError: '', bannerDismissed: false },
 }

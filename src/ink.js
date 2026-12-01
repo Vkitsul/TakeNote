@@ -4,7 +4,7 @@
 import { getStroke } from 'perfect-freehand'
 import { uid, bbIntersects, distSqToSegment } from './util.js'
 import { getImage } from './images.js'
-import { isDark, displayColor, DARK_FILTER } from './theme.js'
+import { isDark, displayColor, darkFilter } from './theme.js'
 
 // line: true = constant-width stroke (like Paint): no pressure, a curve that follows the samples
 export const PEN_TYPES = {
@@ -190,7 +190,7 @@ export function drawImageItem(ctx, it, original = false) {
   ctx.globalCompositeOperation = 'source-over'
   if (bmp) {
     if (!original && isDark()) {
-      ctx.filter = DARK_FILTER
+      ctx.filter = darkFilter()
       ctx.drawImage(bmp, it.x, it.y, it.w, it.h)
       ctx.filter = 'none'
     } else ctx.drawImage(bmp, it.x, it.y, it.w, it.h)
